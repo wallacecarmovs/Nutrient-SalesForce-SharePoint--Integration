@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Extensoes_Permitidas__c</fullName>
+    <description>Extensões aceitas no upload, separadas por vírgula e sem ponto. Ex.: pdf,png,jpg. Vazio libera qualquer extensão. Alterar aqui muda a regra sem deploy de código.</description>
+    <externalId>false</externalId>
+    <fieldManageability>DeveloperControlled</fieldManageability>
+    <label>Extensões permitidas</label>
+    <length>255</length>
+    <required>false</required>
+    <type>Text</type>
+    <unique>false</unique>
+</CustomField>

@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<PermissionSet xmlns="http://soap.sforce.com/2006/04/metadata">
+    <customPermissions>
+        <enabled>true</enabled>
+        <name>Excluir_Documento_SharePoint</name>
+    </customPermissions>
+    <description>Concede exclusao de arquivos pelo componente Upload SharePoint. Deliberadamente separado do SharePoint_Integration_User: usar a integracao nao implica poder apagar.</description>
+    <hasActivationRequired>false</hasActivationRequired>
+    <label>SharePoint Documento Excluir</label>
+    <objectPermissions>
+        <allowCreate>false</allowCreate>
+        <allowDelete>true</allowDelete>
+        <!-- Salesforce exige Edit como pre-requisito de Delete no objeto. -->
+        <allowEdit>true</allowEdit>
+        <allowRead>true</allowRead>
+        <modifyAllRecords>false</modifyAllRecords>
+        <object>Documento_Sharepoint__c</object>
+        <viewAllRecords>false</viewAllRecords>
+    </objectPermissions>
+</PermissionSet>

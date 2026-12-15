@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>NumVia__c</fullName>
+    <description>Número da viagem-mãe, trazido por fórmula. É o nome da pasta no SharePoint (SharePoint_Pasta__mdt.Campo_Nome__c): todas as despesas da mesma viagem compartilham a pasta da viagem.</description>
+    <externalId>false</externalId>
+    <formula>IdeVia__r.NumVia__c</formula>
+    <formulaTreatBlanksAs>BlankAsBlank</formulaTreatBlanksAs>
+    <label>N. Viagem</label>
+    <required>false</required>
+    <trackTrending>false</trackTrending>
+    <type>Text</type>
+    <unique>false</unique>
+</CustomField>

@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>NumVia__c</fullName>
+    <description>Identificador único da viagem. Usado como nome da pasta no SharePoint (SharePoint_Pasta__mdt.Campo_Nome__c), porque o Name é texto livre e pode repetir.</description>
+    <displayFormat>V-{00000}</displayFormat>
+    <externalId>false</externalId>
+    <label>N. Viagem</label>
+    <trackTrending>false</trackTrending>
+    <type>AutoNumber</type>
+</CustomField>

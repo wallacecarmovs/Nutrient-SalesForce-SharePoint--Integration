@@ -1,0 +1,33 @@
+.miniatura {
+    width: 2.5rem;
+    height: 2.5rem;
+    object-fit: cover;
+    border-radius: 0.25rem;
+    display: block;
+    background: #f3f3f3;
+}
+
+.caixa-preview {
+    height: 70vh;
+}
+
+.quadro-preview {
+    width: 100%;
+    height: 100%;
+    border: 0;
+    display: block;
+}
+
+/* Nome do arquivo previsualizavel: aparencia de link, comportamento de botao. */
+.link-arquivo {
+    color: var(--slds-g-link-color, #0176d3);
+    font-size: inherit;
+    line-height: inherit;
+    text-align: left;
+    max-width: 100%;
+}
+
+.link-arquivo:hover,
+.link-arquivo:focus {
+    text-decoration: underline;
+}

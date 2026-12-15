@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomMetadata xmlns="http://soap.sforce.com/2006/04/metadata" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema">
+    <label>Claim</label>
+    <protected>false</protected>
+    <values>
+        <field>Objeto__c</field>
+        <value xsi:type="xsd:string">Claim__c</value>
+    </values>
+    <values>
+        <field>Pasta__c</field>
+        <value xsi:type="xsd:string">Claims</value>
+    </values>
+    <values>
+        <field>Campo_Lookup__c</field>
+        <value xsi:type="xsd:string">Claim__c</value>
+    </values>
+    <values>
+        <field>Campo_Nome__c</field>
+        <value xsi:type="xsd:string">NumCla__c</value>
+    </values>
+</CustomMetadata>

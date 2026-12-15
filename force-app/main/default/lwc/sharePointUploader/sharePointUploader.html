@@ -1,0 +1,325 @@
+<template>
+    <lightning-card title="Documentos e Anexos" icon-name="doctype:folder">
+        <span slot="actions">
+            <template lwc:if={mostrarEmailNfe}>
+                <lightning-button
+                    label="Enviar NF-e/CC-e"
+                    icon-name="utility:email"
+                    title="Enviar NF-e e CC-e por e-mail"
+                    class="slds-m-right_x-small"
+                    onclick={handleAbrirEmail}
+                    disabled={zipDesabilitado}>
+                </lightning-button>
+            </template>
+            <template lwc:if={temDocumentos}>
+                <lightning-button
+                    label="Baixar tudo (.zip)"
+                    icon-name="utility:download"
+                    title="Baixar todos os anexos em um ZIP"
+                    class="slds-m-right_x-small"
+                    onclick={handleBaixarZip}
+                    disabled={zipDesabilitado}>
+                </lightning-button>
+            </template>
+            <lightning-button-icon
+                icon-name="utility:refresh"
+                alternative-text="Atualizar"
+                title="Atualizar"
+                onclick={handleAtualizar}
+                disabled={carregando}>
+            </lightning-button-icon>
+        </span>
+
+        <div class="slds-p-horizontal_medium">
+            <lightning-input
+                type="file"
+                label="Anexar documentos"
+                accept={accept}
+                multiple
+                onchange={handleFile}
+                disabled={enviando}>
+            </lightning-input>
+
+            <template lwc:if={temRestricaoDeTipo}>
+                <p class="slds-text-body_small slds-text-color_weak slds-m-top_xx-small">
+                    Tipos aceitos: {textoExtensoes}
+                </p>
+            </template>
+
+            <template lwc:if={zipando}>
+                <div class="slds-m-top_small slds-text-body_small slds-text-color_weak slds-truncate">
+                    {zipRotulo}
+                </div>
+            </template>
+
+            <template lwc:if={enviando}>
+                <div class="slds-m-top_small">
+                    <div class="slds-text-body_small slds-text-color_weak slds-truncate slds-m-bottom_xx-small">
+                        {rotuloEnvio}
+                    </div>
+                    <lightning-progress-bar value={progresso}></lightning-progress-bar>
+                </div>
+            </template>
+        </div>
+
+        <div class="slds-m-top_medium">
+            <template lwc:if={carregando}>
+                <div class="slds-p-around_medium slds-align_absolute-center">
+                    <lightning-spinner alternative-text="Carregando" size="small" variant="brand">
+                    </lightning-spinner>
+                </div>
+            </template>
+
+            <template lwc:elseif={erroLista}>
+                <div class="slds-p-horizontal_medium slds-p-bottom_medium">
+                    <div class="slds-text-color_error">{erroLista}</div>
+                </div>
+            </template>
+
+            <template lwc:elseif={vazio}>
+                <div class="slds-p-around_medium slds-text-color_weak slds-text-align_center">
+                    Nenhum documento nesta pasta ainda.
+                </div>
+            </template>
+
+            <template lwc:else>
+                <div class="slds-p-horizontal_medium slds-text-body_small slds-text-color_weak slds-m-bottom_x-small">
+                    {contador} &middot; direto da pasta no SharePoint
+                </div>
+
+                <ul class="slds-has-dividers_bottom-space">
+                    <template for:each={documentos} for:item="doc">
+                        <li key={doc.id} class="slds-item slds-p-horizontal_medium slds-p-vertical_x-small">
+                            <div class="slds-grid slds-grid_vertical-align-center slds-gutters_x-small">
+
+                                <div class="slds-col slds-no-flex">
+                                    <template lwc:if={doc.thumbnailUrl}>
+                                        <img
+                                            src={doc.thumbnailUrl}
+                                            alt={doc.nome}
+                                            class="miniatura" />
+                                    </template>
+                                    <template lwc:else>
+                                        <lightning-icon
+                                            icon-name={doc.icone}
+                                            size="small">
+                                        </lightning-icon>
+                                    </template>
+                                </div>
+
+                                <div class="slds-col slds-truncate">
+                                    <!-- Previsualizavel abre modal; o resto baixa.
+                                         Nenhum dos dois leva o usuario para dentro do SharePoint. -->
+                                    <template lwc:if={doc.previsualizavel}>
+                                        <button
+                                            class="slds-button slds-button_reset link-arquivo slds-truncate"
+                                            type="button"
+                                            title={doc.nome}
+                                            data-id={doc.id}
+                                            onclick={handlePreview}>
+                                            {doc.nome}
+                                        </button>
+                                    </template>
+                                    <template lwc:else>
+                                        <a href={doc.downloadUrl} target="_blank" rel="noopener"
+                                           class="slds-text-link slds-truncate" title={doc.nome}>
+                                            {doc.nome}
+                                        </a>
+                                    </template>
+                                    <div class="slds-text-body_small slds-text-color_weak">
+                                        {doc.tamanho} &middot;
+                                        <lightning-formatted-date-time
+                                            value={doc.modificadoEm}
+                                            year="numeric" month="2-digit" day="2-digit"
+                                            hour="2-digit" minute="2-digit">
+                                        </lightning-formatted-date-time>
+                                    </div>
+                                </div>
+
+                                <div class="slds-col slds-no-flex">
+                                    <template lwc:if={doc.previsualizavel}>
+                                        <lightning-button-icon
+                                            icon-name="utility:preview"
+                                            alternative-text="Pré-visualizar"
+                                            title="Pré-visualizar"
+                                            variant="bare"
+                                            data-id={doc.id}
+                                            onclick={handlePreview}>
+                                        </lightning-button-icon>
+                                    </template>
+                                    <a href={doc.downloadUrl} target="_blank" rel="noopener"
+                                       class="slds-m-left_xx-small">
+                                        <lightning-icon
+                                            icon-name="utility:download"
+                                            alternative-text="Baixar"
+                                            title="Baixar"
+                                            size="x-small">
+                                        </lightning-icon>
+                                    </a>
+                                    <template lwc:if={podeExcluir}>
+                                        <lightning-button-icon
+                                            icon-name="utility:delete"
+                                            alternative-text="Excluir"
+                                            title="Excluir"
+                                            variant="bare"
+                                            class="slds-m-left_xx-small"
+                                            data-id={doc.id}
+                                            onclick={handleExcluir}>
+                                        </lightning-button-icon>
+                                    </template>
+                                </div>
+
+                            </div>
+                        </li>
+                    </template>
+                </ul>
+            </template>
+        </div>
+    </lightning-card>
+
+    <template lwc:if={previewAberto}>
+        <section role="dialog" tabindex="-1" aria-modal="true"
+                 class="slds-modal slds-fade-in-open slds-modal_large">
+            <div class="slds-modal__container">
+                <header class="slds-modal__header">
+                    <lightning-button-icon
+                        icon-name="utility:close"
+                        alternative-text="Fechar"
+                        title="Fechar"
+                        variant="bare-inverse"
+                        class="slds-modal__close"
+                        onclick={handleFecharPreview}>
+                    </lightning-button-icon>
+                    <h2 class="slds-modal__title slds-truncate">{previewNome}</h2>
+                </header>
+
+                <div class="slds-modal__content slds-p-around_none caixa-preview">
+                    <template lwc:if={previewCarregando}>
+                        <div class="slds-align_absolute-center caixa-preview">
+                            <lightning-spinner alternative-text="Carregando" variant="brand">
+                            </lightning-spinner>
+                        </div>
+                    </template>
+                    <template lwc:else>
+                        <iframe
+                            src={previewUrl}
+                            title={previewNome}
+                            class="quadro-preview">
+                        </iframe>
+                    </template>
+                </div>
+            </div>
+        </section>
+        <div class="slds-backdrop slds-backdrop_open"></div>
+    </template>
+
+    <template lwc:if={emailAberto}>
+        <section role="dialog" tabindex="-1" aria-modal="true"
+                 class="slds-modal slds-fade-in-open slds-modal_medium">
+            <div class="slds-modal__container">
+                <header class="slds-modal__header">
+                    <lightning-button-icon
+                        icon-name="utility:close"
+                        alternative-text="Fechar"
+                        title="Fechar"
+                        variant="bare-inverse"
+                        class="slds-modal__close"
+                        onclick={handleFecharEmail}>
+                    </lightning-button-icon>
+                    <h2 class="slds-modal__title">Enviar NF-e / CC-e por e-mail</h2>
+                </header>
+
+                <div class="slds-modal__content slds-p-around_medium">
+                    <template lwc:if={emailCarregando}>
+                        <div class="slds-is-relative slds-p-around_large">
+                            <lightning-spinner alternative-text="Carregando" variant="brand">
+                            </lightning-spinner>
+                        </div>
+                    </template>
+                    <template lwc:else>
+                        <template lwc:if={emailErro}>
+                            <div class="slds-text-color_error slds-m-bottom_small">{emailErro}</div>
+                        </template>
+
+                        <template lwc:if={emailSemAnexos}>
+                            <div class="slds-text-color_weak">
+                                Nenhuma NF-e ou CC-e na pasta deste pedido. Os arquivos devem se
+                                chamar, por exemplo, "NF 22914.pdf", "NF 22914.xml" e
+                                "NF 22914 - CCe 1.pdf".
+                            </div>
+                        </template>
+                        <template lwc:else>
+                            <lightning-input
+                                label="Para (separe vários por ; ou ,)"
+                                data-campo="emailPara"
+                                value={emailPara}
+                                required
+                                onchange={handleEmailCampo}
+                                disabled={emailEnviando}>
+                            </lightning-input>
+                            <lightning-input
+                                label="Cc"
+                                data-campo="emailCc"
+                                value={emailCc}
+                                onchange={handleEmailCampo}
+                                disabled={emailEnviando}>
+                            </lightning-input>
+                            <lightning-input
+                                label="Assunto"
+                                data-campo="emailAssunto"
+                                value={emailAssunto}
+                                required
+                                onchange={handleEmailCampo}
+                                disabled={emailEnviando}>
+                            </lightning-input>
+                            <lightning-textarea
+                                label="Mensagem"
+                                data-campo="emailCorpo"
+                                value={emailCorpo}
+                                onchange={handleEmailCampo}
+                                disabled={emailEnviando}>
+                            </lightning-textarea>
+
+                            <fieldset class="slds-form-element slds-m-top_small">
+                                <legend class="slds-form-element__legend slds-form-element__label">
+                                    Anexos
+                                </legend>
+                                <template for:each={emailAnexos} for:item="a">
+                                    <div key={a.id}>
+                                        <lightning-input
+                                            type="checkbox"
+                                            label={a.rotulo}
+                                            data-id={a.id}
+                                            checked={a.marcado}
+                                            onchange={handleEmailAnexo}
+                                            disabled={emailEnviando}>
+                                        </lightning-input>
+                                    </div>
+                                </template>
+                            </fieldset>
+                            <p class="slds-text-body_small slds-text-color_weak slds-m-top_small">
+                                Você recebe uma cópia oculta do e-mail e as respostas vão para o seu endereço.
+                            </p>
+                        </template>
+                    </template>
+                </div>
+
+                <footer class="slds-modal__footer">
+                    <lightning-button
+                        label="Cancelar"
+                        onclick={handleFecharEmail}
+                        disabled={emailEnviando}>
+                    </lightning-button>
+                    <lightning-button
+                        variant="brand"
+                        label={emailRotuloEnviar}
+                        class="slds-m-left_x-small"
+                        onclick={handleEnviarEmail}
+                        disabled={emailEnviarDesabilitado}>
+                    </lightning-button>
+                </footer>
+            </div>
+        </section>
+        <div class="slds-backdrop slds-backdrop_open"></div>
+    </template>
+</template>

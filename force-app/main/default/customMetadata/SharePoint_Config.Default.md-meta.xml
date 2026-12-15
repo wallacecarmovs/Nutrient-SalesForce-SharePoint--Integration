@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomMetadata xmlns="http://soap.sforce.com/2006/04/metadata" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema">
+    <label>Default</label>
+    <protected>false</protected>
+    <values>
+        <field>Drive_Id__c</field>
+        <value xsi:type="xsd:string">b!e7uFVWq86UakSnvVI5_ONU1xolJUfOFPoRixM7Md5GWZEp66C92kS4Cxza0EXk8o</value>
+    </values>
+    <values>
+        <field>Pasta_Raiz_Oportunidades__c</field>
+        <value xsi:type="xsd:string">Oportunidades</value>
+    </values>
+    <values>
+        <field>Pasta_Raiz_Pedidos__c</field>
+        <value xsi:type="xsd:string">Pedidos</value>
+    </values>
+    <values>
+        <field>Site_Id__c</field>
+        <value xsi:type="xsd:string">grupovitoriastone.sharepoint.com,5585bb7b-bc6a-46e9-a44a-7bd5239fce35,52a2714d-7c54-4fe1-a118-b133b31de465</value>
+    </values>
+    <values>
+        <field>Extensoes_Permitidas__c</field>
+        <value xsi:type="xsd:string">pdf,png,jpg,jpeg,mp4,doc,docx,xls,xlsx</value>
+    </values>
+</CustomMetadata>
